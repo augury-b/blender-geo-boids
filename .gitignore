@@ -1,0 +1,23 @@
+# Compiled & binary Blender artifacts (hosted in Google Drive)
+blend/*.blend
+blend/*.blend1
+blend/*.blend@
+*.blend
+*.blend1
+*.blend@
+
+# Python & test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Temp renders & scratch files
+tmp/
+/tmp/
+*.exr
+*.mp4
+*.mkv
+.DS_Store
+Thumbs.db

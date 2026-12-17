@@ -1,0 +1,1309 @@
+{
+  "blender_version": "5.2.6 LTS",
+  "groups": [
+    {
+      "name": "BOID_Assign_Spatial_Targets",
+      "description": "Assign persistent spatially sorted target_idx on entry into target formation.",
+      "node_count": 18,
+      "link_count": 22,
+      "frames": [
+        "Inputs",
+        "One-Shot Spatial Index Assignment on Transition"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Boids",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Target Active",
+          "socket_type": "Bool",
+          "default": "False",
+          "description": ""
+        },
+        {
+          "name": "Was Active",
+          "socket_type": "Bool",
+          "default": "False",
+          "description": ""
+        },
+        {
+          "name": "Sort Scale",
+          "socket_type": "Float",
+          "default": "4",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Boids",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Was Active",
+          "socket_type": "Bool",
+          "default": "False",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Clamp_Vector_Length",
+      "description": "Safely clamp vector magnitude to [Min, Max] with zero-length fallback.",
+      "node_count": 10,
+      "link_count": 12,
+      "frames": [
+        "Inputs",
+        "Length Clamp & Zero Guard"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Vector",
+          "socket_type": "Vector",
+          "default": "(0.00, 1.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Min Length",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        },
+        {
+          "name": "Max Length",
+          "socket_type": "Float",
+          "default": "10",
+          "description": ""
+        },
+        {
+          "name": "Fallback",
+          "socket_type": "Vector",
+          "default": "(0.00, 1.00, 0.00)",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Vector",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Debug_Force_Arrows",
+      "description": "Toggleable debug overlay instancing velocity arrows on every Nth boid.",
+      "node_count": 18,
+      "link_count": 22,
+      "frames": [
+        "Inputs",
+        "Strided Velocity Vector Needles"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Points",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Velocity",
+          "socket_type": "Vector",
+          "default": "(0.00, 1.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Stride",
+          "socket_type": "Int",
+          "default": "8",
+          "description": ""
+        },
+        {
+          "name": "Arrow Scale",
+          "socket_type": "Float",
+          "default": "0.14",
+          "description": ""
+        },
+        {
+          "name": "Material",
+          "socket_type": "Material",
+          "default": "None",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Arrows",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Force_Bounds",
+      "description": "Quadratic soft spherical containment force.",
+      "node_count": 18,
+      "link_count": 23,
+      "frames": [
+        "Inputs",
+        "Soft Spherical Containment"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Position",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Bounds Center",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Bounds Radius",
+          "socket_type": "Float",
+          "default": "13",
+          "description": ""
+        },
+        {
+          "name": "Soft Margin",
+          "socket_type": "Float",
+          "default": "4",
+          "description": ""
+        },
+        {
+          "name": "Bounds Weight",
+          "socket_type": "Float",
+          "default": "10",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Bounds Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Force_Flock_Exact",
+      "description": "Reference O(N^2) Repeat Zone exact neighbor boids solver for accuracy/performance comparisons.",
+      "node_count": 72,
+      "link_count": 107,
+      "frames": [
+        "Inputs & Loop Bounds",
+        "O(N^2) Repeat Zone Exact Neighbor Loop",
+        "Resolve Exact Steering Forces"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Geometry",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Position",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Velocity",
+          "socket_type": "Vector",
+          "default": "(0.00, 1.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Neighbor Radius",
+          "socket_type": "Float",
+          "default": "2.8",
+          "description": ""
+        },
+        {
+          "name": "Separation Radius",
+          "socket_type": "Float",
+          "default": "1.35",
+          "description": ""
+        },
+        {
+          "name": "Cohesion Weight",
+          "socket_type": "Float",
+          "default": "3",
+          "description": ""
+        },
+        {
+          "name": "Alignment Weight",
+          "socket_type": "Float",
+          "default": "2.5",
+          "description": ""
+        },
+        {
+          "name": "Separation Weight",
+          "socket_type": "Float",
+          "default": "8.5",
+          "description": ""
+        },
+        {
+          "name": "Max Speed",
+          "socket_type": "Float",
+          "default": "9",
+          "description": ""
+        },
+        {
+          "name": "Max Checks",
+          "socket_type": "Int",
+          "default": "400",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Cohesion Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Alignment Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Separation Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Neighbor Count",
+          "socket_type": "Int",
+          "default": "0",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Force_Flock_Hash",
+      "description": "Zero-loop O(N) Cohesion and Alignment using Accumulate Field grouped by Cell ID.",
+      "node_count": 33,
+      "link_count": 48,
+      "frames": [
+        "Inputs",
+        "O(N) Cell Accumulation",
+        "Cohesion & Alignment Steering"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Position",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Velocity",
+          "socket_type": "Vector",
+          "default": "(0.00, 1.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Cell ID",
+          "socket_type": "Int",
+          "default": "0",
+          "description": ""
+        },
+        {
+          "name": "Cohesion Weight",
+          "socket_type": "Float",
+          "default": "3",
+          "description": ""
+        },
+        {
+          "name": "Alignment Weight",
+          "socket_type": "Float",
+          "default": "2.5",
+          "description": ""
+        },
+        {
+          "name": "Max Speed",
+          "socket_type": "Float",
+          "default": "9",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Cohesion Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Alignment Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Neighbor Count",
+          "socket_type": "Int",
+          "default": "0",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Force_Image_Gradient",
+      "description": "Live 2D image luminance gradient field keeping boids dynamically flying inside bright zones.",
+      "node_count": 148,
+      "link_count": 221,
+      "frames": [
+        "Inputs & XZ -> UV Projection",
+        "Multi-Scale Finite-Difference Image Gradient",
+        "Uphill Dark Escape + Canvas Containment"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Position",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Image",
+          "socket_type": "Image",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "Width",
+          "socket_type": "Float",
+          "default": "10",
+          "description": ""
+        },
+        {
+          "name": "Aspect Ratio",
+          "socket_type": "Float",
+          "default": "1",
+          "description": ""
+        },
+        {
+          "name": "Threshold",
+          "socket_type": "Float",
+          "default": "0.35",
+          "description": ""
+        },
+        {
+          "name": "Gradient Gain",
+          "socket_type": "Float",
+          "default": "40",
+          "description": ""
+        },
+        {
+          "name": "Plane Y Stiffness",
+          "socket_type": "Float",
+          "default": "7",
+          "description": ""
+        },
+        {
+          "name": "Invert",
+          "socket_type": "Bool",
+          "default": "False",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Gradient Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Sampled Luma",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Force_Region_Contain",
+      "description": "Keep boids flocking inside an arbitrary 3D mesh volume via signed distance + swirl.",
+      "node_count": 35,
+      "link_count": 51,
+      "frames": [
+        "Inputs",
+        "Signed Surface Proximity",
+        "Restoring Wall + Interior Swirl"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Position",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Region Mesh",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Margin",
+          "socket_type": "Float",
+          "default": "0.55",
+          "description": ""
+        },
+        {
+          "name": "Contain Strength",
+          "socket_type": "Float",
+          "default": "20",
+          "description": ""
+        },
+        {
+          "name": "Swirl Strength",
+          "socket_type": "Float",
+          "default": "4.5",
+          "description": ""
+        },
+        {
+          "name": "Region Weight",
+          "socket_type": "Float",
+          "default": "1",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Region Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Signed Distance",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        },
+        {
+          "name": "Is Inside",
+          "socket_type": "Bool",
+          "default": "False",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Force_Separation",
+      "description": "O(N log N) inverse-quadratic separation using Index of Nearest + optional parity multi-pass.",
+      "node_count": 47,
+      "link_count": 71,
+      "frames": [
+        "Inputs",
+        "Pass 0: Global KD-Tree Nearest",
+        "Pass 1: Parity Subgroup Nearest (No Double Count)"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Geometry",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Position",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Separation Radius",
+          "socket_type": "Float",
+          "default": "1.35",
+          "description": ""
+        },
+        {
+          "name": "Separation Weight",
+          "socket_type": "Float",
+          "default": "8.5",
+          "description": ""
+        },
+        {
+          "name": "Multi Pass",
+          "socket_type": "Bool",
+          "default": "True",
+          "description": ""
+        },
+        {
+          "name": "Time Seconds",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Separation Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Nearest Distance",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Force_Target_Arrive",
+      "description": "Reynolds Arrive steering toward spatially matched target cloud with staggered wave blending.",
+      "node_count": 37,
+      "link_count": 55,
+      "frames": [
+        "Inputs",
+        "Sample Assigned Target Slot & Stagger Wave",
+        "Reynolds Arrive Steering"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Position",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Velocity",
+          "socket_type": "Vector",
+          "default": "(0.00, 1.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Target Points",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Target Index",
+          "socket_type": "Int",
+          "default": "0",
+          "description": ""
+        },
+        {
+          "name": "Boid Count",
+          "socket_type": "Int",
+          "default": "0",
+          "description": "If > 0, strides Target Index proportionally across full target cloud"
+        },
+        {
+          "name": "Seed Phase",
+          "socket_type": "Float",
+          "default": "0.5",
+          "description": ""
+        },
+        {
+          "name": "Target Weight",
+          "socket_type": "Float",
+          "default": "1",
+          "description": ""
+        },
+        {
+          "name": "Stagger",
+          "socket_type": "Float",
+          "default": "0.35",
+          "description": ""
+        },
+        {
+          "name": "Slow Radius",
+          "socket_type": "Float",
+          "default": "1.6",
+          "description": ""
+        },
+        {
+          "name": "Max Speed",
+          "socket_type": "Float",
+          "default": "9",
+          "description": ""
+        },
+        {
+          "name": "Arrive Gain",
+          "socket_type": "Float",
+          "default": "20",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Arrive Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Boid Target Weight",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        },
+        {
+          "name": "Target Distance",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        },
+        {
+          "name": "Target Luma",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Force_Wander",
+      "description": "4D procedural noise turbulence steering force.",
+      "node_count": 10,
+      "link_count": 11,
+      "frames": [
+        "Inputs",
+        "4D Curl-Like Turbulence"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Position",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Time Seconds",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        },
+        {
+          "name": "Noise Scale",
+          "socket_type": "Float",
+          "default": "0.22",
+          "description": ""
+        },
+        {
+          "name": "Noise Speed",
+          "socket_type": "Float",
+          "default": "0.55",
+          "description": ""
+        },
+        {
+          "name": "Wander Weight",
+          "socket_type": "Float",
+          "default": "2.8",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Wander Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Init_Particles",
+      "description": "Generate initial boid point cloud with spherical scatter and state attributes.",
+      "node_count": 31,
+      "link_count": 34,
+      "frames": [
+        "Spawn Parameters",
+        "Uniform Spherical Spawn",
+        "Initialize State Attributes"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Count",
+          "socket_type": "Int",
+          "default": "1000",
+          "description": ""
+        },
+        {
+          "name": "Spawn Radius",
+          "socket_type": "Float",
+          "default": "7.5",
+          "description": ""
+        },
+        {
+          "name": "Initial Speed",
+          "socket_type": "Float",
+          "default": "6",
+          "description": ""
+        },
+        {
+          "name": "Seed",
+          "socket_type": "Int",
+          "default": "42",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Points",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Instance_Birds",
+      "description": "Instance aerodynamic darts or 12-pose animated flapping birds with banking and optional debug arrows.",
+      "node_count": 27,
+      "link_count": 40,
+      "frames": [
+        "Inputs & Attributes",
+        "Aerodynamic Banking & Wingbeat Instancing",
+        "Optional Debug Velocity Overlay"
+      ],
+      "dependencies": [
+        "BOID_Debug_Force_Arrows",
+        "BOID_Orient_And_Bank"
+      ],
+      "inputs": [
+        {
+          "name": "Points",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Dart Mesh",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Flap Collection",
+          "socket_type": "Collection",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "Use Flap Library",
+          "socket_type": "Bool",
+          "default": "False",
+          "description": ""
+        },
+        {
+          "name": "Bird Scale",
+          "socket_type": "Float",
+          "default": "0.25",
+          "description": ""
+        },
+        {
+          "name": "Bank Strength",
+          "socket_type": "Float",
+          "default": "0.22",
+          "description": ""
+        },
+        {
+          "name": "State Weight",
+          "socket_type": "Float",
+          "default": "0",
+          "description": "Scalar or per-point formation weight [0,1]"
+        },
+        {
+          "name": "Material",
+          "socket_type": "Material",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "Show Debug Arrows",
+          "socket_type": "Bool",
+          "default": "False",
+          "description": ""
+        },
+        {
+          "name": "Debug Material",
+          "socket_type": "Material",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "Debug Stride",
+          "socket_type": "Int",
+          "default": "8",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Instances",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Integrate_Motion",
+      "description": "Semi-implicit Euler velocity/position integrator with drag, speed clamp, EMA accel, and wing flap phase.",
+      "node_count": 38,
+      "link_count": 52,
+      "frames": [
+        "Inputs & State Attributes",
+        "Semi-Implicit Euler Integration",
+        "Store Next Frame State"
+      ],
+      "dependencies": [
+        "BOID_Clamp_Vector_Length"
+      ],
+      "inputs": [
+        {
+          "name": "Geometry",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Delta Time",
+          "socket_type": "Float",
+          "default": "0.0417",
+          "description": ""
+        },
+        {
+          "name": "Steering Force",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Max Force",
+          "socket_type": "Float",
+          "default": "24",
+          "description": ""
+        },
+        {
+          "name": "Min Speed",
+          "socket_type": "Float",
+          "default": "3",
+          "description": ""
+        },
+        {
+          "name": "Max Speed",
+          "socket_type": "Float",
+          "default": "9",
+          "description": ""
+        },
+        {
+          "name": "Drag",
+          "socket_type": "Float",
+          "default": "0.25",
+          "description": ""
+        },
+        {
+          "name": "Arrive Blend",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        },
+        {
+          "name": "Flap Rate",
+          "socket_type": "Float",
+          "default": "12",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Geometry",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Velocity",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Speed",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Orient_And_Bank",
+      "description": "Align instance +Y forward to velocity and bank +Z into turns using lateral acceleration.",
+      "node_count": 16,
+      "link_count": 19,
+      "frames": [
+        "Inputs",
+        "Forward +Y & Coordinated Bank +Z"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Velocity",
+          "socket_type": "Vector",
+          "default": "(0.00, 1.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Accel",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Bank Strength",
+          "socket_type": "Float",
+          "default": "0.22",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Rotation",
+          "socket_type": "Rotation",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Pair_Targets_Spatial",
+      "description": "Sort a target point cloud along a quantized 3D spatial key to minimize crossing.",
+      "node_count": 13,
+      "link_count": 13,
+      "frames": [
+        "Inputs",
+        "Spatial Quantization & Sort Elements"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Target Points",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Sort Scale",
+          "socket_type": "Float",
+          "default": "4",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Sorted Points",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_SpatialHash_ID",
+      "description": "Quantize 3D position into a collision-free staggered spatial hash Cell ID.",
+      "node_count": 27,
+      "link_count": 30,
+      "frames": [
+        "Inputs",
+        "Per-Frame Uniform Grid Jitter",
+        "Quantize & Pack 3D Cell Key"
+      ],
+      "dependencies": [],
+      "inputs": [
+        {
+          "name": "Position",
+          "socket_type": "Vector",
+          "default": "(0.00, 0.00, 0.00)",
+          "description": ""
+        },
+        {
+          "name": "Cell Size",
+          "socket_type": "Float",
+          "default": "2.8",
+          "description": ""
+        },
+        {
+          "name": "Use Jitter",
+          "socket_type": "Bool",
+          "default": "True",
+          "description": ""
+        },
+        {
+          "name": "Time Seconds",
+          "socket_type": "Float",
+          "default": "0",
+          "description": ""
+        },
+        {
+          "name": "Seed",
+          "socket_type": "Int",
+          "default": "7",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Cell ID",
+          "socket_type": "Int",
+          "default": "0",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Target_Image_BW",
+      "description": "Monte Carlo rejection sampler for B&W masks and continuous grayscale halftone density.",
+      "node_count": 44,
+      "link_count": 61,
+      "frames": [
+        "Inputs",
+        "Uniform UV Candidate Pool",
+        "Luminance Rejection Sampling (Hard B&W vs Halftone)",
+        "Map UV to Upright XZ & Spatial Sort"
+      ],
+      "dependencies": [
+        "BOID_Pair_Targets_Spatial"
+      ],
+      "inputs": [
+        {
+          "name": "Image",
+          "socket_type": "Image",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "Width",
+          "socket_type": "Float",
+          "default": "10",
+          "description": ""
+        },
+        {
+          "name": "Aspect Ratio",
+          "socket_type": "Float",
+          "default": "1",
+          "description": ""
+        },
+        {
+          "name": "Candidate Count",
+          "socket_type": "Int",
+          "default": "28000",
+          "description": ""
+        },
+        {
+          "name": "Halftone Mode",
+          "socket_type": "Bool",
+          "default": "True",
+          "description": "False = Hard B&W Threshold, True = Grayscale Halftone Density"
+        },
+        {
+          "name": "Threshold",
+          "socket_type": "Float",
+          "default": "0.45",
+          "description": ""
+        },
+        {
+          "name": "Gamma",
+          "socket_type": "Float",
+          "default": "1.45",
+          "description": ""
+        },
+        {
+          "name": "Invert",
+          "socket_type": "Bool",
+          "default": "False",
+          "description": ""
+        },
+        {
+          "name": "Z Thickness",
+          "socket_type": "Float",
+          "default": "0.22",
+          "description": ""
+        },
+        {
+          "name": "Sort Scale",
+          "socket_type": "Float",
+          "default": "4",
+          "description": ""
+        },
+        {
+          "name": "Seed",
+          "socket_type": "Int",
+          "default": "31",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Target Points",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Target_Mesh",
+      "description": "Sample and spatially sort target points across any 3D mesh surface.",
+      "node_count": 9,
+      "link_count": 12,
+      "frames": [
+        "Inputs",
+        "Mesh Surface Sampling & Spatial Sort"
+      ],
+      "dependencies": [
+        "BOID_Pair_Targets_Spatial"
+      ],
+      "inputs": [
+        {
+          "name": "Target Mesh",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Target Scale",
+          "socket_type": "Float",
+          "default": "1",
+          "description": ""
+        },
+        {
+          "name": "Point Density",
+          "socket_type": "Float",
+          "default": "140",
+          "description": ""
+        },
+        {
+          "name": "Sort Scale",
+          "socket_type": "Float",
+          "default": "4",
+          "description": ""
+        },
+        {
+          "name": "Seed",
+          "socket_type": "Int",
+          "default": "11",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Target Points",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Target_SVG_Curve",
+      "description": "Normalize any SVG curve geometry and sample points in Outline or Filled Silhouette mode.",
+      "node_count": 34,
+      "link_count": 46,
+      "frames": [
+        "Inputs",
+        "Auto-Center & Normalize SVG in XY",
+        "Outline Mode vs Filled Silhouette Mode",
+        "Depth Thickness, Stand Upright XZ & Sort"
+      ],
+      "dependencies": [
+        "BOID_Pair_Targets_Spatial"
+      ],
+      "inputs": [
+        {
+          "name": "SVG Geometry",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Target Size",
+          "socket_type": "Float",
+          "default": "10",
+          "description": ""
+        },
+        {
+          "name": "Fill Mode",
+          "socket_type": "Bool",
+          "default": "True",
+          "description": "True = Filled Silhouette, False = Stroke Outline"
+        },
+        {
+          "name": "Outline Count",
+          "socket_type": "Int",
+          "default": "2600",
+          "description": ""
+        },
+        {
+          "name": "Fill Density",
+          "socket_type": "Float",
+          "default": "260",
+          "description": ""
+        },
+        {
+          "name": "Z Thickness",
+          "socket_type": "Float",
+          "default": "0.25",
+          "description": ""
+        },
+        {
+          "name": "Sort Scale",
+          "socket_type": "Float",
+          "default": "4",
+          "description": ""
+        },
+        {
+          "name": "Seed",
+          "socket_type": "Int",
+          "default": "21",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Target Points",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "examples": []
+}

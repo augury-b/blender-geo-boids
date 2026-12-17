@@ -1,0 +1,150 @@
+{
+  "ex01": {
+    "min_speed": 3.999999523162842,
+    "max_speed": 9.0,
+    "inside_bounds_pct": 100.0,
+    "instances": 600
+  },
+  "ex02": {
+    "phi_f1": 0.019,
+    "phi_f100": 0.093,
+    "loc_f1": -0.007,
+    "loc_f100": 0.983,
+    "exact_instances": 200,
+    "bench": {
+      "blender_version": "5.2.6 LTS",
+      "spatial_hash": [
+        {
+          "N": 200,
+          "ms_per_frame": 13.03,
+          "fps": 76.8
+        },
+        {
+          "N": 1000,
+          "ms_per_frame": 38.92,
+          "fps": 25.7
+        },
+        {
+          "N": 5000,
+          "ms_per_frame": 111.44,
+          "fps": 9.0
+        },
+        {
+          "N": 10000,
+          "ms_per_frame": 216.74,
+          "fps": 4.6
+        }
+      ],
+      "exact_repeat": [
+        {
+          "N": 100,
+          "ms_per_frame": 24.93,
+          "fps": 40.1
+        },
+        {
+          "N": 200,
+          "ms_per_frame": 47.64,
+          "fps": 21.0
+        },
+        {
+          "N": 400,
+          "ms_per_frame": 87.54,
+          "fps": 11.4
+        }
+      ]
+    }
+  },
+  "ex03": {
+    "region_inside_pct": 100.0,
+    "shape_mean_dist": 0.01,
+    "instances": 2000
+  },
+  "ex04": {
+    "filled": {
+      "mean_b2t": 0.069,
+      "mean_t2b": 0.099,
+      "span_xz": [
+        11.58,
+        11.8
+      ]
+    },
+    "outline": {
+      "mean_b2t": 0.052,
+      "mean_t2b": 0.051,
+      "span_xz": [
+        11.61,
+        11.96
+      ]
+    }
+  },
+  "ex05": {
+    "mode0_bw_hit_pct": 98.7,
+    "mode0_island_counts": {
+      "top_star": 105,
+      "low_arcs": 813
+    },
+    "mode1_pearson_r": 0.985,
+    "mode1_boid_luma_range": [
+      0.043,
+      1.0
+    ],
+    "mode2_mean_speed": 5.82,
+    "mode2_luma_vs_baseline": [
+      0.879,
+      0.15
+    ]
+  },
+  "ex06": {
+    "act1_speed": 6.98,
+    "act2_region_pct": 99.8,
+    "act3_svg_chamfer": [
+      0.069,
+      0.094
+    ],
+    "act4_gray_r": 0.981,
+    "act5_release_speed": 7.79,
+    "instances": 2800
+  },
+  "benchmark": {
+    "blender_version": "5.2.6 LTS",
+    "spatial_hash": [
+      {
+        "N": 200,
+        "ms_per_frame": 13.03,
+        "fps": 76.8
+      },
+      {
+        "N": 1000,
+        "ms_per_frame": 38.92,
+        "fps": 25.7
+      },
+      {
+        "N": 5000,
+        "ms_per_frame": 111.44,
+        "fps": 9.0
+      },
+      {
+        "N": 10000,
+        "ms_per_frame": 216.74,
+        "fps": 4.6
+      }
+    ],
+    "exact_repeat": [
+      {
+        "N": 100,
+        "ms_per_frame": 24.93,
+        "fps": 40.1
+      },
+      {
+        "N": 200,
+        "ms_per_frame": 47.64,
+        "fps": 21.0
+      },
+      {
+        "N": 400,
+        "ms_per_frame": 87.54,
+        "fps": 11.4
+      }
+    ]
+  }
+}

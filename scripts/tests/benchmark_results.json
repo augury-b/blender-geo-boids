@@ -1,0 +1,42 @@
+{
+  "blender_version": "5.2.6 LTS",
+  "spatial_hash": [
+    {
+      "N": 200,
+      "ms_per_frame": 13.03,
+      "fps": 76.8
+    },
+    {
+      "N": 1000,
+      "ms_per_frame": 38.92,
+      "fps": 25.7
+    },
+    {
+      "N": 5000,
+      "ms_per_frame": 111.44,
+      "fps": 9.0
+    },
+    {
+      "N": 10000,
+      "ms_per_frame": 216.74,
+      "fps": 4.6
+    }
+  ],
+  "exact_repeat": [
+    {
+      "N": 100,
+      "ms_per_frame": 24.93,
+      "fps": 40.1
+    },
+    {
+      "N": 200,
+      "ms_per_frame": 47.64,
+      "fps": 21.0
+    },
+    {
+      "N": 400,
+      "ms_per_frame": 87.54,
+      "fps": 11.4
+    }
+  ]
+}
