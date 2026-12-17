@@ -86,6 +86,7 @@ blender-geo-boids/
 ├── docs/
 │   ├── 00..06-*.md           # Progressive blog-post tutorials with math, Mermaid graphs & proofs
 │   ├── reference-node-groups.md  # Auto-generated spec for all 20 BOID_* node groups
+│   ├── RETROSPECTIVE.md      # Wins, eliminated friction & Blender 5.2 LTS playbook
 │   └── media/                # Cycles CPU rendered contact sheets (mirrored to outputs/contact-sheets/)
 ├── scripts/
 │   ├── build_all.py          # Master generator (boids_library.blend + 01..06 + reference docs)
@@ -101,4 +102,4 @@ blender-geo-boids/
 └── README.md
 ```
 
-Binary `.blend` artifacts (`blend/*.blend`, `*.blend1`) stay out of Git via [`.gitignore`](.gitignore) and live inside [`02-projects/boid-research/` on Google Drive](https://drive.google.com/drive/folders/1Z5wJCxsLF1Jg9A6LfbHFQYW9uJ797L2T) with separated mobile-auditable `outputs/` PNG folders, keeping GitHub strictly for source code, docs, demo assets, and proof strips.
+See [`docs/RETROSPECTIVE.md`](docs/RETROSPECTIVE.md) for the engineering retrospective and permanent workflow blueprint. Binary `.blend` artifacts (`blend/*.blend`, `*.blend1`) stay out of Git via [`.gitignore`](.gitignore) and live inside [`02-projects/boid-research/` on Google Drive](https://drive.google.com/drive/folders/1Z5wJCxsLF1Jg9A6LfbHFQYW9uJ797L2T) with separated mobile-auditable `outputs/` PNG folders, keeping GitHub strictly for source code, docs, demo assets, and proof strips.
