@@ -34,18 +34,20 @@ Full socket-by-socket documentation for all **20 reusable node groups** lives in
 
 ## Quickstart
 
-### Option A — Download Ready-to-Open `.blend` Files (Google Drive)
+### Option A — Audit on Mobile or Download Ready-to-Open `.blend` Files (Google Drive)
 
-Per our clean repository split, `.blend` binaries are `.gitignore`d here and hosted together in Google Drive (**Blender 5.2.6 LTS** required; older versions lack Blender 5.2 Bundle sockets and updated menu sockets):
+Per our clean **Projects vs. Research** split (`Antigravity Drive Cloud/02-projects/boid-research/`), `.blend` binaries stay `.gitignore`d out of Git and live cleanly alongside mobile-ready visual proof galleries (**Blender 5.2.6 LTS** required):
 
-- **Download all 7 `.blend` files (`01`–`06` + `boids_library.blend`):**  
-  [Open `blender-geo-boids/` on Google Drive](https://drive.google.com/drive/folders/11K0lE2FPlyOLPzXh1uBLahyiPjq6fwc7)
+- **Mobile Audit Summary (Google Doc + inline contact sheets):** [Open `00-MOBILE-AUDIT-SUMMARY`](https://docs.google.com/document/d/1gn1ixFmZcGCyDnbzEYGeI_0WPt0A1MISLTkh9coWzfY/edit)
+- **Project Root in Google Drive:** [Open `02-projects/boid-research/`](https://drive.google.com/drive/folders/1Z5wJCxsLF1Jg9A6LfbHFQYW9uJ797L2T)
+- **Separate Visual Proof PNGs for Phone QA:** [`outputs/`](https://drive.google.com/drive/folders/1BwVC_oGQLDols1lBBuXH_fRRC0sGl7j6) ([`contact-sheets/`](https://drive.google.com/drive/folders/1NoZ_s3iqxMFWR3w7x9xmiyeNdSX1iyAI) · [`raw-frames/`](https://drive.google.com/drive/folders/1TQKmyWpUPZ1EudrHRV1Lgm6BvElMK_jJ))
+- **Pre-Built `.blend` Files (`01`–`06` + `boids_library.blend`):** [Open `blends/`](https://drive.google.com/drive/folders/11K0lE2FPlyOLPzXh1uBLahyiPjq6fwc7)
 
 To reuse the building blocks in your own scenes, point **Edit $\to$ Preferences $\to$ File Paths $\to$ Asset Libraries** at the folder containing `boids_library.blend`, open the **Asset Browser (`Shift + F1`)**, set import mode to **Append**, and drag any `BOID_*` node group directly into Geometry Nodes.
 
-### Option B — Reconstruct & Verify Everything From Scratch (1 Command)
+### Option B — Reconstruct, Verify & Sync to Drive From Scratch (Modular CLI)
 
-Every `.blend`, asset file, shader, and verification report in this project can be regenerated cleanly via Blender's Python API (`bpy`):
+Every `.blend`, asset file, shader, verification report, and Drive output can be regenerated and synced cleanly in-place:
 
 ```bash
 # 1. Build boids_library.blend + Examples 01–06 into ./blend/
@@ -60,6 +62,15 @@ blender --background --python-exit-code 1 --python scripts/tests/verify_all.py
 # 4. (Optional) Re-render Cycles CPU proof images and stitch contact sheets into docs/media/
 blender --background --python-exit-code 1 --python scripts/tests/render_proofs.py
 python3 scripts/tests/stitch_contact_sheets.py
+
+# 5. (Optional) Idempotently mirror outputs, blends, docs, and assets into Drive 02-projects/<slug>/
+python3 scripts/tools/sync_drive_project.py \
+  --kind project --slug boid-research \
+  --sync-map outputs/contact-sheets=docs/media/*.png \
+  --sync-map outputs/reports=scripts/tests/*.json \
+  --sync-map blends=blend/*.blend \
+  --sync-map docs=docs/*.md \
+  --sync-map assets=assets/*
 ```
 
 > **Tip:** To inspect any step visually as raw direction vectors rather than flapping meshes, select the host object (`Ex01`–`Ex06`), open the Modifier Properties panel, and toggle **`Show Debug Arrows` = `True`** (`Visuals & Debug` panel).
@@ -71,20 +82,23 @@ python3 scripts/tests/stitch_contact_sheets.py
 ```text
 blender-geo-boids/
 ├── assets/                   # Minimal reproducible SVG & B&W / Grayscale PNG test inputs
-├── blend/                    # .gitignore'd local build target (hosted pre-built in Google Drive)
+├── blend/                    # .gitignore'd local build target (mirrored to Drive blends/)
 ├── docs/
 │   ├── 00..06-*.md           # Progressive blog-post tutorials with math, Mermaid graphs & proofs
 │   ├── reference-node-groups.md  # Auto-generated spec for all 20 BOID_* node groups
-│   └── media/                # Cycles CPU rendered contact sheets (01..06)
+│   └── media/                # Cycles CPU rendered contact sheets (mirrored to outputs/contact-sheets/)
 ├── scripts/
 │   ├── build_all.py          # Master generator (boids_library.blend + 01..06 + reference docs)
 │   ├── generate_assets.py    # Procedural test SVG + B&W mask + grayscale gradient generator
 │   ├── examples/             # Modular Geometry Nodes tree builders (ex01..ex06)
 │   ├── lib/groups/           # Reusable BOID_* node-group constructors (core, flocking, targets, visuals)
 │   ├── tests/                # Numerical invariants (verify_all.py), benchmarks & Cycles renders
-│   └── tools/                # Blender 5.2 API probe & node reference doc exporter
-├── AGENTS.md                 # Cross-agent conventions, blender 5.2 API caveats & frame colors
+│   └── tools/
+│       ├── sync_drive_project.py # Reusable idempotent 02-projects/ & 03-research/ Drive sync CLI
+│       ├── export_docs_ref.py    # Auto-generates docs/reference-node-groups.md
+│       └── probe_blender52_api.py
+├── AGENTS.md                 # Cross-agent conventions, Blender 5.2 API caveats & frame colors
 └── README.md
 ```
 
-Binary `.blend` artifacts (`blend/*.blend`, `*.blend1`) stay out of Git via [`.gitignore`](.gitignore) and live in [Google Drive](https://drive.google.com/drive/folders/11K0lE2FPlyOLPzXh1uBLahyiPjq6fwc7) while GitHub holds pure text docs, reproducible `bpy` scripts, compact demo assets, and proof contact sheets.
+Binary `.blend` artifacts (`blend/*.blend`, `*.blend1`) stay out of Git via [`.gitignore`](.gitignore) and live inside [`02-projects/boid-research/` on Google Drive](https://drive.google.com/drive/folders/1Z5wJCxsLF1Jg9A6LfbHFQYW9uJ797L2T) with separated mobile-auditable `outputs/` PNG folders, keeping GitHub strictly for source code, docs, demo assets, and proof strips.

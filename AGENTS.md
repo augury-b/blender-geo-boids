@@ -5,7 +5,7 @@ Conventions and commands for maintaining, rebuilding, testing, and documenting t
 ## Repository Layout & Binary Policy
 
 - **Code & Docs in Git:** `scripts/`, `assets/`, `docs/`, `README.md`, `AGENTS.md`.
-- **Binaries Excluded from Git:** `blend/*.blend` files are listed in `.gitignore` and hosted on Google Drive (`Antigravity Drive Cloud/01-youtube/augury-blender/blender-geo-boids/`). Regenerate all 7 `.blend` files locally at any time with one command.
+- **Binaries Excluded from Git:** `blend/*.blend` files are listed in `.gitignore` and hosted inside the modular Drive project folder `Antigravity Drive Cloud/02-projects/boid-research/` (`blends/`, alongside separated mobile-auditable `outputs/contact-sheets/`, `outputs/raw-frames/`, `outputs/reports/`, and `00-MOBILE-AUDIT-SUMMARY`). Regenerate all 7 `.blend` files locally at any time with one command.
 
 ## Target Blender Version & API Rules
 
@@ -36,4 +36,10 @@ blender --background --python-exit-code 1 --python scripts/tests/verify_all.py
 # 4. Render Cycles CPU proof frames and stitch labeled contact sheets
 blender --background --python-exit-code 1 --python scripts/tests/render_proofs.py
 python3 scripts/tests/stitch_contact_sheets.py
+
+# 5. Idempotently mirror outputs, blends, docs, and assets into Drive 02-projects/<slug>/
+python3 scripts/tools/sync_drive_project.py --kind project --slug boid-research \
+  --sync-map outputs/contact-sheets=docs/media/*.png \
+  --sync-map outputs/reports=scripts/tests/*.json \
+  --sync-map docs=docs/*.md --sync-map assets=assets/* --sync-map blends=blend/*.blend
 ```
