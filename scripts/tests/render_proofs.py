@@ -55,10 +55,33 @@ def _render_frames(blend_name: str, mod_prefix: str, target_frames: dict, setup_
             print(f"Rendered {out_path}")
 
 
+def _render_multicam_frames(blend_name: str, mod_prefix: str, frame_cam_map: dict, setup_fn=None):
+    """Step once through timeline and render multiple cameras at target frames."""
+    bpy.ops.wm.open_mainfile(filepath=str(BLEND_DIR / blend_name))
+    _prep_cycles()
+    obj, mod = _find_boids_mod(mod_prefix)
+    set_modifier_input(mod, "Output Instances", True)
+    if setup_fn is not None:
+        setup_fn(obj, mod)
+
+    sc = bpy.context.scene
+    max_f = max(frame_cam_map.keys())
+    sc.frame_set(0)
+    for f in range(1, max_f + 1):
+        sc.frame_set(f)
+        if f in frame_cam_map:
+            for cam_name, out_fn in frame_cam_map[f]:
+                sc.camera = bpy.data.objects[cam_name]
+                out_path = RAW_DIR / out_fn
+                sc.render.filepath = str(out_path)
+                bpy.ops.render.render(write_still=True)
+                print(f"Rendered {out_path} ({cam_name})")
+
+
 def main():
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-    selected = set(args) if args else {"01", "02", "03", "04", "05", "06"}
+    selected = set(args) if args else {"01", "02", "03", "04", "05", "06", "07"}
 
     if "01" in selected:
         _render_frames("01_point_integrator.blend", "GN_01", {10: "ex01_f010.png", 60: "ex01_f060.png", 120: "ex01_f120.png"})
@@ -122,6 +145,24 @@ def main():
                 90: "ex06_act2_region.png",
                 150: "ex06_act3_svg.png",
                 210: "ex06_act4_gray.png",
+            },
+        )
+
+    if "07" in selected:
+        _render_multicam_frames(
+            "07_3d_volumetric_and_camera_svg.blend",
+            "GN_07",
+            {
+                98: [
+                    ("Main_Camera", "ex07_vol_hero.png"),
+                    ("Side_3Q_Camera", "ex07_vol_side3q.png"),
+                    ("Top_Camera", "ex07_vol_top.png"),
+                ],
+                172: [
+                    ("Main_Camera", "ex07_svg3d_hero.png"),
+                    ("Side_3Q_Camera", "ex07_svg3d_side3q.png"),
+                    ("Top_Camera", "ex07_svg3d_top.png"),
+                ],
             },
         )
 

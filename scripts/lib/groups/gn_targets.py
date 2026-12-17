@@ -578,12 +578,216 @@ def build_force_target_arrive(mark_assets: bool = False) -> bpy.types.NodeTree:
     return tree
 
 
+def build_target_mesh_volume(sort_group: bpy.types.NodeTree, mark_assets: bool = False) -> bpy.types.NodeTree:
+    """Sample true 3D solid interior points inside any closed mesh via Mesh to Volume + Distribute Points in Volume."""
+    tree = _get_or_new_tree("BOID_Target_Mesh_Volume")
+    b = NodeBuilder(tree)
+
+    b.add_input("Target Mesh", "NodeSocketGeometry")
+    b.add_input("Target Scale", "NodeSocketFloat", 1.0, min_value=0.05, max_value=50.0)
+    b.add_input("Voxel Amount", "NodeSocketFloat", 56.0, min_value=8.0, max_value=256.0)
+    b.add_input("Volume Density", "NodeSocketFloat", 14.0, min_value=0.1, max_value=1000.0)
+    b.add_input("Interior Band Width", "NodeSocketFloat", 0.2, min_value=0.0, max_value=20.0)
+    b.add_input("Sort Scale", "NodeSocketFloat", 4.0, min_value=0.1, max_value=50.0)
+    b.add_input("Seed", "NodeSocketInt", 17)
+    b.add_output("Target Points", "NodeSocketGeometry")
+
+    f_in = b.add_frame("Inputs", "inputs")
+    f_vol = b.add_frame("Solid 3D Volume Sampling & Spatial Sort", "targets")
+
+    gi = b.add("NodeGroupInput", -920, 0, frame=f_in)
+    go = b.add("NodeGroupOutput", 860, 0, frame=f_vol)
+
+    sc_vec = b.add(
+        "ShaderNodeCombineXYZ",
+        -680,
+        -140,
+        frame=f_vol,
+        label="Uniform Scale",
+        inputs={"X": (gi, "Target Scale"), "Y": (gi, "Target Scale"), "Z": (gi, "Target Scale")},
+    )
+    xform = b.add(
+        "GeometryNodeTransform",
+        -480,
+        80,
+        frame=f_vol,
+        label="Scale Target Mesh",
+        inputs={"Geometry": (gi, "Target Mesh"), "Scale": (sc_vec, "Vector")},
+    )
+    m2v = b.add(
+        "GeometryNodeMeshToVolume",
+        -240,
+        120,
+        frame=f_vol,
+        label="Mesh to Fog Volume",
+        inputs={
+            "Mesh": (xform, "Geometry"),
+            "Density": 1.0,
+            "Resolution Mode": "Amount",
+            "Voxel Amount": (gi, "Voxel Amount"),
+            "Interior Band Width": (gi, "Interior Band Width"),
+        },
+    )
+    dpv = b.add(
+        "GeometryNodeDistributePointsInVolume",
+        0,
+        120,
+        frame=f_vol,
+        label="Distribute Points in 3D Volume",
+        inputs={
+            "Volume": (m2v, "Volume"),
+            "Mode": "Random",
+            "Density": (gi, "Volume Density"),
+            "Seed": (gi, "Seed"),
+        },
+    )
+    prox = b.add(
+        "GeometryNodeProximity",
+        0,
+        -140,
+        frame=f_vol,
+        label="Interior Depth to Shell",
+        props={"target_element": "FACES"},
+        inputs={"Geometry": (xform, "Geometry")},
+    )
+    luma_map = b.add(
+        "ShaderNodeMapRange",
+        240,
+        -100,
+        frame=f_vol,
+        label="Depth -> target_luma",
+        props={"clamp": True},
+        inputs={"Value": (prox, "Distance"), "From Min": 0.0, "From Max": 1.45, "To Min": 0.52, "To Max": 1.0},
+    )
+    st_luma = b.add(
+        "GeometryNodeStoreNamedAttribute",
+        440,
+        60,
+        frame=f_vol,
+        label="Store Interior target_luma",
+        props={"data_type": "FLOAT", "domain": "POINT"},
+        inputs={"Geometry": (dpv, "Points"), "Name": "target_luma", "Value": (luma_map, "Result")},
+    )
+    sorted_pts = b.group(
+        sort_group,
+        660,
+        60,
+        frame=f_vol,
+        label="Sort Volume Targets",
+        inputs={"Target Points": (st_luma, "Geometry"), "Sort Scale": (gi, "Sort Scale")},
+    )
+
+    b.link(sorted_pts, "Sorted Points", go, "Target Points")
+    validate_tree(tree)
+    if mark_assets:
+        mark_as_asset(tree, "Fill any closed 3D mesh interior with volumetric target points via Mesh to Volume.", ["boids", "targets", "volume", "3d"])
+    return tree
+
+
+def build_target_svg_camera_3d(sort_group: bpy.types.NodeTree, mark_assets: bool = False) -> bpy.types.NodeTree:
+    """Project any SVG curve through a 3D camera frustum with continuous depth parallax and perspective lock."""
+    tree = _get_or_new_tree("BOID_Target_SVG_Camera_3D")
+    b = NodeBuilder(tree)
+
+    b.add_input("SVG Geometry", "NodeSocketGeometry")
+    b.add_input("Camera", "NodeSocketObject")
+    b.add_input("Fill Mode", "NodeSocketBool", True, description="True = Filled Silhouette, False = Stroke Outline")
+    b.add_input("Outline Count", "NodeSocketInt", 2600, min_value=10, max_value=50000)
+    b.add_input("Fill Density", "NodeSocketFloat", 260.0, min_value=1.0, max_value=5000.0)
+    b.add_input("Focus Distance", "NodeSocketFloat", 24.6, min_value=1.0, max_value=200.0)
+    b.add_input("Frame Fill", "NodeSocketFloat", 0.78, min_value=0.05, max_value=2.0)
+    b.add_input("Depth Spread", "NodeSocketFloat", 0.40, min_value=0.0, max_value=0.75)
+    b.add_input("Depth Noise Mix", "NodeSocketFloat", 0.55, min_value=0.0, max_value=1.0)
+    b.add_input("Raw Jitter", "NodeSocketFloat", 0.05, min_value=0.0, max_value=1.0)
+    b.add_input("Sort Scale", "NodeSocketFloat", 4.0, min_value=0.1, max_value=50.0)
+    b.add_input("Seed", "NodeSocketInt", 31)
+    b.add_output("Target Points", "NodeSocketGeometry")
+
+    f_in = b.add_frame("Inputs", "inputs")
+    f_samp = b.add_frame("1. Normalize SVG (Size=10) & Sample XY", "targets")
+    f_ray = b.add_frame("2. Camera Frustum & Anamorphic Ray Depth", "targets")
+    f_xform = b.add_frame("3. Camera -> World Space & Depth Luma", "targets")
+
+    gi = b.add("NodeGroupInput", -1500, 0, frame=f_in)
+    go = b.add("NodeGroupOutput", 1680, 0, frame=f_xform)
+
+    # Frame 1: Normalize SVG in XY to uniform Target Size = 10.0 (coordinates in [-5, +5])
+    bb = b.add("GeometryNodeBoundBox", -1240, 200, frame=f_samp, label="SVG BoundBox", inputs={"Geometry": (gi, "SVG Geometry"), "Use Radius": False})
+    ctr = b.vmath("SCALE", -1040, 240, frame=f_samp, label="Center = 0.5*(Min+Max)", a=b.vmath("ADD", -1140, 240, frame=f_samp, a=(bb, "Min"), b=(bb, "Max")), scale=0.5)
+    neg_ctr = b.vmath("SCALE", -880, 240, frame=f_samp, label="-Center", a=(ctr, "Vector"), scale=-1.0)
+    ext = b.vmath("SUBTRACT", -1040, 60, frame=f_samp, label="Max - Min", a=(bb, "Max"), b=(bb, "Min"))
+    sep_e = b.add("ShaderNodeSeparateXYZ", -880, 60, frame=f_samp, label="Sep Extents", inputs={"Vector": (ext, "Vector")})
+    max_dim = b.math("MAXIMUM", -720, 60, frame=f_samp, label="Max(W, H, 1e-4)", a=b.math("MAXIMUM", -800, 100, frame=f_samp, a=(sep_e, "X"), b=(sep_e, "Y")), b=1e-4)
+    sc = b.math("DIVIDE", -560, 60, frame=f_samp, label="10.0 / MaxDim", a=10.0, b=(max_dim, "Value"))
+    sc_vec = b.add("ShaderNodeCombineXYZ", -420, 60, frame=f_samp, label="Norm Scale", inputs={"X": (sc, "Value"), "Y": (sc, "Value"), "Z": (sc, "Value")})
+
+    xf_c = b.add("GeometryNodeTransform", -680, 240, frame=f_samp, label="Center SVG", inputs={"Geometry": (gi, "SVG Geometry"), "Translation": (neg_ctr, "Vector")})
+    xf_n = b.add("GeometryNodeTransform", -260, 220, frame=f_samp, label="Normalize Size 10", inputs={"Geometry": (xf_c, "Geometry"), "Scale": (sc_vec, "Vector")})
+
+    clen = b.add("GeometryNodeCurveLength", -240, 440, frame=f_samp, label="Arc Length", inputs={"Curve": (xf_n, "Geometry")})
+    safe_cnt = b.math("MAXIMUM", -240, 340, frame=f_samp, label="max(Count, 1)", a=(gi, "Outline Count"), b=1.0)
+    step_l = b.math("MAXIMUM", -100, 400, frame=f_samp, label="Step = L/N", a=b.math("DIVIDE", -160, 440, frame=f_samp, a=(clen, "Length"), b=(safe_cnt, "Value")), b=0.004)
+    resamp = b.add("GeometryNodeResampleCurve", 60, 340, frame=f_samp, label="Uniform Outline", inputs={"Curve": (xf_n, "Geometry"), "Mode": "Length", "Length": (step_l, "Value")})
+    c2p = b.add("GeometryNodeCurveToPoints", 220, 340, frame=f_samp, label="Outline Points", props={"mode": "EVALUATED"}, inputs={"Curve": (resamp, "Curve")})
+
+    fill_c = b.add("GeometryNodeFillCurve", 20, 120, frame=f_samp, label="Fill SVG (XY)", inputs={"Curve": (xf_n, "Geometry"), "Mode": "Triangles", "Fill Rule": "Even-Odd"})
+    dist_f = b.add("GeometryNodeDistributePointsOnFaces", 200, 120, frame=f_samp, label="Fill Points", props={"distribute_method": "RANDOM"}, inputs={"Mesh": (fill_c, "Mesh"), "Density": (gi, "Fill Density"), "Seed": (gi, "Seed")})
+    sw_pts = b.switch("GEOMETRY", 380, 220, frame=f_samp, label="Outline vs Fill", cond=(gi, "Fill Mode"), false_val=(c2p, "Points"), true_val=(dist_f, "Points"))
+
+    # Frame 2: Camera Frustum & Perspective-Invariant Ray Scaling
+    cam_info = b.add("GeometryNodeCameraInfo", -260, -240, frame=f_ray, label="Camera Info", inputs={"Camera": (gi, "Camera")})
+    f_safe = b.math("MAXIMUM", -60, -140, frame=f_ray, label="max(Focal, 1.0)", a=(cam_info, "Focal Length"), b=1.0)
+    sep_s = b.add("ShaderNodeSeparateXYZ", -60, -280, frame=f_ray, label="Sep Sensor", inputs={"Vector": (cam_info, "Sensor")})
+    min_s = b.math("MAXIMUM", 100, -280, frame=f_ray, label="min(Sx, Sy)", a=b.math("MINIMUM", 20, -280, frame=f_ray, a=(sep_s, "X"), b=(sep_s, "Y")), b=1.0)
+    num_hs = b.math("MULTIPLY", 260, -240, frame=f_ray, label="D * Fill * min_s", a=b.math("MULTIPLY", 180, -180, frame=f_ray, a=(gi, "Focus Distance"), b=(gi, "Frame Fill")), b=(min_s, "Value"))
+    half_span = b.math("DIVIDE", 400, -220, frame=f_ray, label="half_span", a=(num_hs, "Value"), b=b.math("MULTIPLY", 260, -120, frame=f_ray, a=(f_safe, "Value"), b=2.0))
+    span_scale = b.math("DIVIDE", 540, -220, frame=f_ray, label="half_span / 5.0", a=(half_span, "Value"), b=5.0)
+
+    pos_n = b.add("GeometryNodeInputPosition", 220, -20, frame=f_ray, label="Sampled XY Pos")
+    sep_p = b.add("ShaderNodeSeparateXYZ", 380, -20, frame=f_ray, label="Sep Sample XY", inputs={"Vector": (pos_n, "Position")})
+    x_fp = b.math("MULTIPLY", 680, 40, frame=f_ray, label="x_focal", a=(sep_p, "X"), b=(span_scale, "Value"))
+    y_fp = b.math("MULTIPLY", 680, -80, frame=f_ray, label="y_focal", a=(sep_p, "Y"), b=(span_scale, "Value"))
+    z_fp = b.math("MULTIPLY", 680, -200, frame=f_ray, label="-Focus Distance", a=(gi, "Focus Distance"), b=-1.0)
+    p_focal = b.add("ShaderNodeCombineXYZ", 840, -40, frame=f_ray, label="Focal Plane Vec", inputs={"X": (x_fp, "Value"), "Y": (y_fp, "Value"), "Z": (z_fp, "Value")})
+
+    # Per-point depth factor depth_t in [-1, 1] mixing random scatter & organic 3D noise
+    rnd_d = b.add("FunctionNodeRandomValue", 380, -420, frame=f_ray, label="Random Depth", props={"data_type": "FLOAT"}, inputs={"Min": -1.0, "Max": 1.0, "Seed": (gi, "Seed")})
+    noise_d = b.add("ShaderNodeTexNoise", 220, -560, frame=f_ray, label="3D Depth Noise", inputs={"Vector": (pos_n, "Position"), "Scale": 0.28})
+    noise_rem = b.add("ShaderNodeMapRange", 380, -560, frame=f_ray, label="Noise -> [-1,1]", props={"clamp": True}, inputs={"Value": (noise_d, "Factor"), "From Min": 0.25, "From Max": 0.75, "To Min": -1.0, "To Max": 1.0})
+    depth_t = b.mix("FLOAT", 560, -480, frame=f_ray, label="Mix Depth Factor", factor=(gi, "Depth Noise Mix"), a=(rnd_d, "Value"), b=(noise_rem, "Result"))
+    lam = b.math("ADD", 740, -480, frame=f_ray, label="lambda = 1 + t*Spread", a=1.0, b=b.math("MULTIPLY", 650, -420, frame=f_ray, a=(depth_t, "Result"), b=(gi, "Depth Spread")))
+    p_cam = b.vmath("SCALE", 980, -140, frame=f_ray, label="Ray Depth Scale", a=(p_focal, "Vector"), scale=(lam, "Value"))
+
+    # Raw optical jitter proportional to depth lam so break-up feels organic
+    rnd_jit = b.add("FunctionNodeRandomValue", 740, -640, frame=f_ray, label="Lateral Raw Jitter", props={"data_type": "FLOAT_VECTOR"}, inputs={"Min": (-1.0, -1.0, 0.0), "Max": (1.0, 1.0, 0.0), "Seed": b.imath("ADD", 560, -640, frame=f_ray, a=(gi, "Seed"), b=99)})
+    jit_mag = b.math("MULTIPLY", 880, -560, frame=f_ray, label="Jitter * lambda", a=(gi, "Raw Jitter"), b=(lam, "Value"))
+    jit_vec = b.vmath("SCALE", 980, -560, frame=f_ray, label="Scaled Raw Offset", a=(rnd_jit, "Value"), scale=(jit_mag, "Value"))
+    p_cam_raw = b.vmath("ADD", 1120, -240, frame=f_ray, label="Camera-Space 3D Point", a=(p_cam, "Vector"), b=(jit_vec, "Vector"))
+
+    # Frame 3: Transform Camera Space -> World Space + Depth Luma + Spatial Sort
+    cam_obj = b.add("GeometryNodeObjectInfo", 980, 180, frame=f_xform, label="Camera Transform", props={"transform_space": "RELATIVE"}, inputs={"Object": (gi, "Camera")})
+    p_world = b.add("FunctionNodeTransformPoint", 1180, 60, frame=f_xform, label="Camera -> World", inputs={"Vector": (p_cam_raw, "Vector"), "Transform": (cam_obj, "Transform")})
+    set_p = b.add("GeometryNodeSetPosition", 1240, 220, frame=f_xform, label="Place 3D Cone Points", inputs={"Geometry": (sw_pts, "Output"), "Position": (p_world, "Vector")})
+
+    luma_d = b.add("ShaderNodeMapRange", 1180, -140, frame=f_xform, label="Near Bright / Far Soft", props={"clamp": True}, inputs={"Value": (depth_t, "Result"), "From Min": -1.0, "From Max": 1.0, "To Min": 1.0, "To Max": 0.36})
+    st_luma = b.add("GeometryNodeStoreNamedAttribute", 1380, 120, frame=f_xform, label="Store Depth target_luma", props={"data_type": "FLOAT", "domain": "POINT"}, inputs={"Geometry": (set_p, "Geometry"), "Name": "target_luma", "Value": (luma_d, "Result")})
+    sorted_pts = b.group(sort_group, 1520, 60, frame=f_xform, label="Sort 3D SVG Targets", inputs={"Target Points": (st_luma, "Geometry"), "Sort Scale": (gi, "Sort Scale")})
+
+    b.link(sorted_pts, "Sorted Points", go, "Target Points")
+    validate_tree(tree)
+    if mark_assets:
+        mark_as_asset(tree, "Project an arbitrary SVG through a 3D camera frustum with continuous depth spread and perspective lock.", ["boids", "targets", "svg", "3d", "camera"])
+    return tree
+
+
 def build_target_groups(groups: dict, mark_assets: bool = False) -> dict:
     pair_sort = build_pair_targets_spatial(mark_assets=mark_assets)
     assign_idx = build_assign_spatial_targets(mark_assets=mark_assets)
     reg_contain = build_force_region_contain(mark_assets=mark_assets)
     t_mesh = build_target_mesh(pair_sort, mark_assets=mark_assets)
+    t_vol = build_target_mesh_volume(pair_sort, mark_assets=mark_assets)
     t_svg = build_target_svg_curve(pair_sort, mark_assets=mark_assets)
+    t_svg3d = build_target_svg_camera_3d(pair_sort, mark_assets=mark_assets)
     t_img = build_target_image_bw(pair_sort, mark_assets=mark_assets)
     f_img = build_force_image_gradient(mark_assets=mark_assets)
     f_arr = build_force_target_arrive(mark_assets=mark_assets)
@@ -592,7 +796,9 @@ def build_target_groups(groups: dict, mark_assets: bool = False) -> dict:
         assign_idx.name: assign_idx,
         reg_contain.name: reg_contain,
         t_mesh.name: t_mesh,
+        t_vol.name: t_vol,
         t_svg.name: t_svg,
+        t_svg3d.name: t_svg3d,
         t_img.name: t_img,
         f_img.name: f_img,
         f_arr.name: f_arr,

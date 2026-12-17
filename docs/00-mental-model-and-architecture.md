@@ -1,7 +1,7 @@
 # Chapter 00 — Mental Model & Architecture
 
-> **Target Version:** Blender **5.2 LTS** (`5.2.6 LTS` verified) · **Asset Pack:** [`boids_library.blend`](https://drive.google.com/file/d/15QI2XMdnyZw2tFPsC3dqauGmYZGg3RjL/view) (`20` `BOID_*` Node Groups + Materials + 12-Pose Bird Library)  
-> **Drive Project (`02-projects/boid-research/`):** [Project Folder](https://drive.google.com/drive/folders/1Z5wJCxsLF1Jg9A6LfbHFQYW9uJ797L2T) · [Mobile Audit Summary Doc](https://docs.google.com/document/d/1gn1ixFmZcGCyDnbzEYGeI_0WPt0A1MISLTkh9coWzfY/edit) · [Mobile PNG Outputs](https://drive.google.com/drive/folders/1BwVC_oGQLDols1lBBuXH_fRRC0sGl7j6) · [Pre-Built `.blend` Folder](https://drive.google.com/drive/folders/11K0lE2FPlyOLPzXh1uBLahyiPjq6fwc7)
+> **Target Version:** Blender **5.2 LTS** (`5.2.6 LTS` verified) · **Asset Pack:** [`boids_library.blend`](https://drive.google.com/file/d/15QI2XMdnyZw2tFPsC3dqauGmYZGg3RjL/view) (`22` `BOID_*` Node Groups + Materials + 12-Pose Bird Library)  
+> **Drive Project (`02-projects/boid-research/`):** [Project Folder](https://drive.google.com/drive/folders/1Z5wJCxsLF1Jg9A6LfbHFQYW9uJ797L2T) · [Mobile Audit Summary Doc](https://docs.google.com/document/d/1gn1ixFmZcGCyDnbzEYGeI_0WPt0A1MISLTkh9coWzfY/edit) · [3D Research Brief](https://docs.google.com/document/d/1mdjAludYpzRr5xeeh4nuEIt4IT7QBaBV_pICRtmqeyY/edit) · [Mobile PNG Outputs](https://drive.google.com/drive/folders/1BwVC_oGQLDols1lBBuXH_fRRC0sGl7j6) · [Pre-Built `.blend` Folder](https://drive.google.com/drive/folders/11K0lE2FPlyOLPzXh1uBLahyiPjq6fwc7)
 
 This series builds a complete, readable **Geometry Nodes Boids** simulation framework in Blender 5.2 from first principles. Rather than hiding behavior inside tangled "mega-graphs" or hard-lerping particle positions into static shapes, every example shares one unified **steering-force loop** and one **Target/Field abstraction**.
 
@@ -50,7 +50,9 @@ Every shape-driving method in this repo cleanly separates into **three patterns*
 flowchart TB
     subgraph PointClouds["Pattern A — Point-Cloud Converters -> Arrive Steering"]
         M["3D Mesh Surface\n(BOID_Target_Mesh)"] --> PT["Unified Target Point Cloud\n(+ target_luma, Spatially Sorted)"]
-        S["Arbitrary .svg Curve\n(BOID_Target_SVG_Curve\nOutline or Filled)"] --> PT
+        MV["Solid 3D Volume\n(BOID_Target_Mesh_Volume\nMesh to VDB Volume)"] --> PT
+        S["Planar .svg Curve\n(BOID_Target_SVG_Curve\nOutline or Filled)"] --> PT
+        SC["Camera-Perspective .svg\n(BOID_Target_SVG_Camera_3D\nRay-Locked 3D Cone)"] --> PT
         I["B&W / Grayscale Image\n(BOID_Target_Image_BW\nUV Rejection Sampling)"] --> PT
         PT --> ARR["BOID_Force_Target_Arrive\n(Proportional Index Stride + Staggered Wave)"]
     end
@@ -85,13 +87,14 @@ Git keeps this repository lean (only scripts, demo assets, contact sheets, and M
 
 | File | Role | Link |
 |---|---|---|
-| **`boids_library.blend`** | Blender 5.2+ Asset Library (`20` `BOID_*` groups, shaders, 12 bird poses) | [Download / Open](https://drive.google.com/file/d/15QI2XMdnyZw2tFPsC3dqauGmYZGg3RjL/view) |
+| **`boids_library.blend`** | Blender 5.2+ Asset Library (`22` `BOID_*` groups, shaders, 12 bird poses) | [Download / Open](https://drive.google.com/file/d/15QI2XMdnyZw2tFPsC3dqauGmYZGg3RjL/view) |
 | **`01_point_integrator.blend`** | Chapter 01 — Semi-implicit Euler physics, curl wander, soft bounds, bank | [Download / Open](https://drive.google.com/file/d/12i1AViwhYhBlNOnrJ0ouytxM5vq39ayS/view) |
 | **`02_classic_boids_core.blend`** | Chapter 02 — $O(N)$ Staggered Spatial Hash vs $O(N^2)$ Repeat Zone | [Download / Open](https://drive.google.com/file/d/15huiRgVSwSQx9LI1CtoE0uz9qD4M0eir/view) |
 | **`03_regions_and_3d_shapes.blend`** | Chapter 03 — Torus volume containment & 3D Trefoil Knot converge | [Download / Open](https://drive.google.com/file/d/1VuWkXDJz10WADz2u9Fhe0osfWsTXoxg3/view) |
 | **`04_svg_logo_formations.blend`** | Chapter 04 — SVG curve normalization (Outline vs Filled Silhouette) | [Download / Open](https://drive.google.com/file/d/1VqfAJCmaT6c6n0XIMgk89NDqguUD8olZ/view) |
 | **`05_image_texture_bw_density.blend`** | Chapter 05 — Hard B&W mask, halftone portrait, live gradient swarm | [Download / Open](https://drive.google.com/file/d/1KMNiPGgZ-K8Kv0b2JU67LFxvAubvcJtx/view) |
 | **`06_full_choreography_showcase.blend`** | Chapter 06 — Full 240-frame multi-act choreography + Blender 5.2 Bundles | [Download / Open](https://drive.google.com/file/d/1EaTf2Y4XF67czdR0ULd9YRpwakv7D5Jn/view) |
+| **`07_3d_volumetric_and_camera_svg.blend`** | Chapter 07 — Solid 3D Hopf Link volume & Camera-Perspective 3D SVG frustum | [Download / Open](https://drive.google.com/file/d/1gBf5noFiziPzxGlyL_85fYlDcMZPtTS_/view) |
 
 > Prefer generating every `.blend` locally or mirroring new renders to Drive? Run `blender --background --python scripts/build_all.py` followed by `python3 scripts/tools/sync_drive_project.py --kind project --slug boid-research ...`.
 

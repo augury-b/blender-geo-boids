@@ -84,15 +84,15 @@ Measured directly in headless Blender **5.2.6 LTS** (`scripts/tests/verify_all.p
 
 | Solver Mode | Particle Count $N$ | Frame Time (ms/frame) | Playback Speed (FPS) | Complexity |
 |---|---:|---:|---:|---|
-| **Spatial Hash + KD-Tree** | `200` | `13.03 ms` | `76.8 FPS` | $O(N \log N)$ |
-| **Spatial Hash + KD-Tree** | `1,000` | `38.92 ms` | `25.7 FPS` | $O(N \log N)$ |
-| **Spatial Hash + KD-Tree** | `5,000` | `111.44 ms` | `9.0 FPS` | $O(N \log N)$ |
-| **Spatial Hash + KD-Tree** | `10,000` | `216.74 ms` | `4.6 FPS` | $O(N \log N)$ |
-| Exact Repeat Zone (Ref) | `100` | `24.93 ms` | `40.1 FPS` | $O(N^2)$ |
-| Exact Repeat Zone (Ref) | `200` | `47.64 ms` | `21.0 FPS` | $O(N^2)$ |
-| Exact Repeat Zone (Ref) | `400` | `87.54 ms` | `11.4 FPS` | $O(N^2)$ |
+| **Spatial Hash + KD-Tree** | `200` | `13.12 ms` | `76.2 FPS` | $O(N \log N)$ |
+| **Spatial Hash + KD-Tree** | `1,000` | `38.28 ms` | `26.1 FPS` | $O(N \log N)$ |
+| **Spatial Hash + KD-Tree** | `5,000` | `120.28 ms` | `8.3 FPS` | $O(N \log N)$ |
+| **Spatial Hash + KD-Tree** | `10,000` | `228.08 ms` | `4.4 FPS` | $O(N \log N)$ |
+| Exact Repeat Zone (Ref) | `100` | `27.00 ms` | `37.0 FPS` | $O(N^2)$ |
+| Exact Repeat Zone (Ref) | `200` | `49.28 ms` | `20.3 FPS` | $O(N^2)$ |
+| Exact Repeat Zone (Ref) | `400` | `95.51 ms` | `10.5 FPS` | $O(N^2)$ |
 
-> Notice that `1,000` birds on the Spatial Hash (`38.92 ms`) run **faster** than just `200` birds on the Repeat Zone (`47.64 ms`)—and `400` Repeat Zone birds (`87.54 ms`) approach `5,000` Spatial Hash birds (`111.44 ms`).
+> Notice that `1,000` birds on the Spatial Hash (`38.28 ms`) run **faster** than just `200` birds on the Repeat Zone (`49.28 ms`)—and `400` Repeat Zone birds (`95.51 ms`) approach `5,000` Spatial Hash birds (`120.28 ms`).
 
 ## 5. Tuning & Emergent Alignment Proof
 

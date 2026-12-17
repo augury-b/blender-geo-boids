@@ -50,4 +50,4 @@ All 20 `BOID_*` node groups, `MAT_Boid_Stylized`, `MAT_Boid_DebugArrow`, `BOID_D
 
 ---
 
-See also: [Node Group Socket Reference](reference-node-groups.md)
+**Next:** [Chapter 07 — True 3D Volumetric Sampling & Camera-Perspective SVGs](07-3d-volumetric-and-camera-svg.md) · **Reference:** [Node Group Socket Reference](reference-node-groups.md)

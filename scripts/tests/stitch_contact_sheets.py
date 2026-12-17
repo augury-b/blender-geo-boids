@@ -120,6 +120,20 @@ def main():
         title="Example 06 — Full Multi-Act Boids Choreography (2,800 Flapping Birds)",
     )
 
+    make_grid(
+        [
+            ("ex07_vol_hero.png", "Act 2 (f=98) Hero — Solid 3D Volumetric Hopf Link"),
+            ("ex07_vol_side3q.png", "Act 2 Side 3/4 — 100.0% Inside (80.6% Deep Core)"),
+            ("ex07_vol_top.png", "Act 2 Overhead Top — 15.3 × 10.7 × 10.8 m 3D Span"),
+            ("ex07_svg3d_hero.png", "Act 3 (f=172) Hero — Camera-Locked SVG (0.029 m)"),
+            ("ex07_svg3d_side3q.png", "Act 3 Side 3/4 — 16.87 m Parallax Depth Cone"),
+            ("ex07_svg3d_top.png", "Act 3 Overhead Top — True 3D Frustum Distribution"),
+        ],
+        cols=3,
+        out_name="07_3d_volumetric_and_camera_svg.png",
+        title="Example 07 — True 3D Solid Volume & Camera-Perspective SVG (2,600 Flapping Birds)",
+    )
+
 
 if __name__ == "__main__":
     main()

@@ -1232,6 +1232,168 @@
       ]
     },
     {
+      "name": "BOID_Target_Mesh_Volume",
+      "description": "Fill any closed 3D mesh interior with volumetric target points via Mesh to Volume.",
+      "node_count": 12,
+      "link_count": 18,
+      "frames": [
+        "Inputs",
+        "Solid 3D Volume Sampling & Spatial Sort"
+      ],
+      "dependencies": [
+        "BOID_Pair_Targets_Spatial"
+      ],
+      "inputs": [
+        {
+          "name": "Target Mesh",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Target Scale",
+          "socket_type": "Float",
+          "default": "1",
+          "description": ""
+        },
+        {
+          "name": "Voxel Amount",
+          "socket_type": "Float",
+          "default": "56",
+          "description": ""
+        },
+        {
+          "name": "Volume Density",
+          "socket_type": "Float",
+          "default": "14",
+          "description": ""
+        },
+        {
+          "name": "Interior Band Width",
+          "socket_type": "Float",
+          "default": "0.2",
+          "description": ""
+        },
+        {
+          "name": "Sort Scale",
+          "socket_type": "Float",
+          "default": "4",
+          "description": ""
+        },
+        {
+          "name": "Seed",
+          "socket_type": "Int",
+          "default": "17",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Target Points",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "BOID_Target_SVG_Camera_3D",
+      "description": "Project an arbitrary SVG through a 3D camera frustum with continuous depth spread and perspective lock.",
+      "node_count": 61,
+      "link_count": 87,
+      "frames": [
+        "Inputs",
+        "1. Normalize SVG (Size=10) & Sample XY",
+        "2. Camera Frustum & Anamorphic Ray Depth",
+        "3. Camera -> World Space & Depth Luma"
+      ],
+      "dependencies": [
+        "BOID_Pair_Targets_Spatial"
+      ],
+      "inputs": [
+        {
+          "name": "SVG Geometry",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        },
+        {
+          "name": "Camera",
+          "socket_type": "Object",
+          "default": "None",
+          "description": ""
+        },
+        {
+          "name": "Fill Mode",
+          "socket_type": "Bool",
+          "default": "True",
+          "description": "True = Filled Silhouette, False = Stroke Outline"
+        },
+        {
+          "name": "Outline Count",
+          "socket_type": "Int",
+          "default": "2600",
+          "description": ""
+        },
+        {
+          "name": "Fill Density",
+          "socket_type": "Float",
+          "default": "260",
+          "description": ""
+        },
+        {
+          "name": "Focus Distance",
+          "socket_type": "Float",
+          "default": "24.6",
+          "description": ""
+        },
+        {
+          "name": "Frame Fill",
+          "socket_type": "Float",
+          "default": "0.78",
+          "description": ""
+        },
+        {
+          "name": "Depth Spread",
+          "socket_type": "Float",
+          "default": "0.4",
+          "description": ""
+        },
+        {
+          "name": "Depth Noise Mix",
+          "socket_type": "Float",
+          "default": "0.55",
+          "description": ""
+        },
+        {
+          "name": "Raw Jitter",
+          "socket_type": "Float",
+          "default": "0.05",
+          "description": ""
+        },
+        {
+          "name": "Sort Scale",
+          "socket_type": "Float",
+          "default": "4",
+          "description": ""
+        },
+        {
+          "name": "Seed",
+          "socket_type": "Int",
+          "default": "31",
+          "description": ""
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Target Points",
+          "socket_type": "Geometry",
+          "default": "\u2014",
+          "description": ""
+        }
+      ]
+    },
+    {
       "name": "BOID_Target_SVG_Curve",
       "description": "Normalize any SVG curve geometry and sample points in Outline or Filled Silhouette mode.",
       "node_count": 34,

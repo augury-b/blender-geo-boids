@@ -166,12 +166,13 @@ def _downsample_block_mean(img_arr: np.ndarray, bins: int = 16) -> np.ndarray:
 
 
 def verify_all_trees():
-    for blend_path in sorted(BLEND_DIR.glob("*.blend")):
+    blends = sorted(BLEND_DIR.glob("*.blend"))
+    for blend_path in blends:
         bpy.ops.wm.open_mainfile(filepath=str(blend_path))
         for ng in bpy.data.node_groups:
             if ng.bl_idname == "GeometryNodeTree":
                 validate_tree(ng)
-    print("[PASS] All 7 .blend files validated cleanly (0 undefined nodes, 0 invalid links).")
+    print(f"[PASS] All {len(blends)} .blend files validated cleanly (0 undefined nodes, 0 invalid links).")
 
 
 def verify_ex01() -> dict:
@@ -456,6 +457,101 @@ def verify_ex06() -> dict:
     return res
 
 
+def _eval_svg3d_focal_plane(cam_obj) -> np.ndarray:
+    """Evaluate BOID_Target_SVG_Camera_3D with Depth Spread=0 to obtain ground-truth focal-plane XY coords."""
+    svg_col = bpy.data.collections["SVG_Emblem_Source"]
+    ng = bpy.data.node_groups.new("_TmpSVG3DCheck", "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    ci = ng.nodes.new("GeometryNodeCollectionInfo")
+    ci.inputs["Collection"].default_value = svg_col
+    ci.inputs["Separate Children"].default_value = True
+    ci.inputs["Reset Children"].default_value = False
+    rl = ng.nodes.new("GeometryNodeRealizeInstances")
+    ng.links.new(ci.outputs["Instances"], rl.inputs["Geometry"])
+    grp = ng.nodes.new("GeometryNodeGroup")
+    grp.node_tree = bpy.data.node_groups["BOID_Target_SVG_Camera_3D"]
+    grp.inputs["Camera"].default_value = cam_obj
+    grp.inputs["Fill Mode"].default_value = True
+    grp.inputs["Fill Density"].default_value = 260.0
+    grp.inputs["Focus Distance"].default_value = 24.63
+    grp.inputs["Frame Fill"].default_value = 0.78
+    grp.inputs["Depth Spread"].default_value = 0.0
+    grp.inputs["Raw Jitter"].default_value = 0.0
+    ng.links.new(rl.outputs["Geometry"], grp.inputs["SVG Geometry"])
+    go = ng.nodes.new("NodeGroupOutput")
+    ng.links.new(grp.outputs["Target Points"], go.inputs["Geometry"])
+
+    tmp = bpy.data.objects.new("_TmpSVG3DObj", bpy.data.meshes.new("_TmpSVG3DMesh"))
+    bpy.context.scene.collection.objects.link(tmp)
+    m = tmp.modifiers.new("Tmp", "NODES")
+    m.node_group = ng
+    world_pts = _eval_points(tmp)["pos"]
+    bpy.data.objects.remove(tmp, do_unlink=True)
+    bpy.data.node_groups.remove(ng)
+
+    cam_inv = cam_obj.matrix_world.inverted()
+    cam_pts = np.array([cam_inv @ mathutils.Vector(p) for p in world_pts], dtype=np.float32)
+    return np.column_stack([cam_pts[:, :2], np.zeros(len(cam_pts), dtype=np.float32)])
+
+
+def verify_ex07() -> dict:
+    bpy.ops.wm.open_mainfile(filepath=str(BLEND_DIR / "07_3d_volumetric_and_camera_svg.blend"))
+    obj, mod = _find_boids_mod("GN_07")
+    set_modifier_input(mod, "Output Instances", False)
+    snaps = _step_range(1, 175, obj, {98, 172})
+
+    # Act 2 (f=98): True 3D Solid Volumetric Mesh (Target_Hopf_Link)
+    p98 = snaps[98]["pos"]
+    span_xyz = [float(p98[:, i].max() - p98[:, i].min()) for i in range(3)]
+    assert all(s >= 7.0 for s in span_xyz), f"Ex07 Act 2 3D volume span too small: {span_xyz}"
+
+    deps = bpy.context.evaluated_depsgraph_get()
+    mesh_obj = bpy.data.objects["Target_Hopf_Link"]
+    bvh_mesh = BVHTree.FromObject(mesh_obj, deps)
+    inv_mesh = mesh_obj.matrix_world.inverted()
+    sdists = np.array(
+        [
+            (lambda lp: (lambda loc, n, _i, _d: (lp - loc).dot(n))(*bvh_mesh.find_nearest(lp)))(inv_mesh @ mathutils.Vector(p))
+            for p in p98
+        ],
+        dtype=np.float32,
+    )
+    inside_pct = float(np.mean(sdists <= 0.35) * 100.0)
+    deep_interior_pct = float(np.mean(sdists <= -0.30) * 100.0)
+    assert inside_pct >= 90.0, f"Ex07 Act 2 volume containment too low: {inside_pct:.1f}%"
+    assert deep_interior_pct >= 35.0, f"Ex07 Act 2 solid interior fill too shallow: {deep_interior_pct:.1f}%"
+
+    # Act 3 (f=172): 3D Camera-Perspective SVG Frustum Cone
+    p172 = snaps[172]["pos"]
+    cam = bpy.data.objects["Main_Camera"]
+    cam_inv = cam.matrix_world.inverted()
+    cam_pts = np.array([cam_inv @ mathutils.Vector(p) for p in p172], dtype=np.float32)
+    depths = -cam_pts[:, 2]
+    assert np.all(depths > 5.0), f"Ex07 Act 3 birds behind/too close to lens: min_depth={depths.min():.2f}"
+    depth_span = float(depths.max() - depths.min())
+    assert depth_span >= 14.0, f"Ex07 Act 3 3D SVG depth span collapsed to 2D plane: {depth_span:.2f} m"
+
+    # Perspective pinhole projection back onto the Focus Distance (24.63 m) focal plane
+    proj_xy = cam_pts[:, :2] * (24.63 / depths[:, None])
+    proj_pts = np.column_stack([proj_xy, np.zeros(len(proj_xy), dtype=np.float32)])
+    ref_focal = _eval_svg3d_focal_plane(cam)
+    proj_b2t, proj_t2b = _chamfer_distances(proj_pts, ref_focal)
+    assert proj_b2t < 0.35 and proj_t2b < 0.65, f"Ex07 Act 3 perspective lock error: b2t={proj_b2t:.3f}, t2b={proj_t2b:.3f}"
+
+    inst_cnt = _check_instances_nonempty(obj, mod, 172)
+    assert inst_cnt == 2600, f"Expected 2600 instances in Ex07, got {inst_cnt}"
+    res = {
+        "act2_span_xyz": [round(s, 2) for s in span_xyz],
+        "act2_inside_pct": round(inside_pct, 1),
+        "act2_deep_interior_pct": round(deep_interior_pct, 1),
+        "act3_depth_span": round(depth_span, 2),
+        "act3_proj_chamfer": [round(proj_b2t, 3), round(proj_t2b, 3)],
+        "instances": inst_cnt,
+    }
+    print("[PASS] Ex 07:", res)
+    return res
+
+
 def main():
     verify_all_trees()
     r1 = verify_ex01()
@@ -464,7 +560,8 @@ def main():
     r4 = verify_ex04()
     r5 = verify_ex05()
     r6 = verify_ex06()
-    report = {"ex01": r1, "ex02": r2, "ex03": r3, "ex04": r4, "ex05": r5, "ex06": r6, "benchmark": bench}
+    r7 = verify_ex07()
+    report = {"ex01": r1, "ex02": r2, "ex03": r3, "ex04": r4, "ex05": r5, "ex06": r6, "ex07": r7, "benchmark": bench}
     VERIFY_OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("=== ALL VERIFICATION INVARIANTS PASSED! ===")
 

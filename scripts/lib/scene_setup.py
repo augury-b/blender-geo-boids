@@ -108,6 +108,31 @@ def setup_camera(
     return cam_obj
 
 
+def add_camera(
+    name: str,
+    location,
+    target=(0.0, 0.0, 0.0),
+    lens: float = 35.0,
+) -> bpy.types.Object:
+    """Create an auxiliary tracked camera without changing scene.camera."""
+    cam_data = bpy.data.cameras.new(name)
+    cam_data.lens = lens
+    cam_data.clip_end = 500.0
+    cam_obj = bpy.data.objects.new(name, cam_data)
+    cam_obj.location = location
+
+    tgt_empty = bpy.data.objects.new(f"{name}_Target", None)
+    tgt_empty.location = target
+    bpy.context.scene.collection.objects.link(tgt_empty)
+    bpy.context.scene.collection.objects.link(cam_obj)
+
+    con = cam_obj.constraints.new(type="TRACK_TO")
+    con.target = tgt_empty
+    con.track_axis = "TRACK_NEGATIVE_Z"
+    con.up_axis = "UP_Y"
+    return cam_obj
+
+
 def create_host_object(name: str = "Boids_System") -> bpy.types.Object:
     mesh = bpy.data.meshes.new(f"{name}_Base")
     obj = bpy.data.objects.new(name, mesh)
@@ -212,6 +237,62 @@ def create_trefoil_knot_object(
     bm.free()
 
     obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    if wire_reference:
+        obj.display_type = "WIRE"
+        obj.hide_render = True
+    return obj
+
+
+def create_hopf_link_object(
+    name: str = "Target_Hopf_Link",
+    major_radius: float = 4.4,
+    minor_radius: float = 1.45,
+    major_seg: int = 48,
+    minor_seg: int = 20,
+    rotation=(math.radians(16), math.radians(-12), math.radians(10)),
+    wire_reference: bool = True,
+) -> bpy.types.Object:
+    """Create two interlocking orthogonal torus rings in a single closed manifold mesh."""
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    bm = bmesh.new()
+    shift = major_radius * 0.5
+
+    def _add_ring(plane: str, cx: float):
+        rings = []
+        for i in range(major_seg):
+            u = 2.0 * math.pi * i / major_seg
+            cu, su = math.cos(u), math.sin(u)
+            ring = []
+            for j in range(minor_seg):
+                v = 2.0 * math.pi * j / minor_seg
+                cv, sv = math.cos(v), math.sin(v)
+                r = major_radius + minor_radius * cv
+                if plane == "XZ":
+                    x = cx + r * cu
+                    y = minor_radius * sv
+                    z = r * su
+                else:
+                    x = cx + r * cu
+                    y = r * su
+                    z = minor_radius * sv
+                ring.append(bm.verts.new((x, y, z)))
+            rings.append(ring)
+        for i in range(major_seg):
+            ni = (i + 1) % major_seg
+            for j in range(minor_seg):
+                nj = (j + 1) % minor_seg
+                bm.faces.new((rings[i][j], rings[ni][j], rings[ni][nj], rings[i][nj]))
+
+    _add_ring("XZ", -shift)
+    _add_ring("XY", +shift)
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+
+    obj = bpy.data.objects.new(name, mesh)
+    obj.rotation_euler = rotation
     bpy.context.scene.collection.objects.link(obj)
     if wire_reference:
         obj.display_type = "WIRE"

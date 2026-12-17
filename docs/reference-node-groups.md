@@ -405,6 +405,53 @@ Sample and spatially sort target points across any 3D mesh surface.
 |---|---|
 | `Target Points` | `Geometry` |
 
+### `BOID_Target_Mesh_Volume`
+Fill any closed 3D mesh interior with volumetric target points via Mesh to Volume.
+
+- **Nodes / Links:** `12` nodes, `18` links  
+- **Frames:** `Inputs`, `Solid 3D Volume Sampling & Spatial Sort`  
+- **Sub-groups:** `BOID_Pair_Targets_Spatial`
+
+| Input Socket | Type | Default | Notes |
+|---|---|---|---|
+| `Target Mesh` | `Geometry` | `—` | — |
+| `Target Scale` | `Float` | `1` | — |
+| `Voxel Amount` | `Float` | `56` | — |
+| `Volume Density` | `Float` | `14` | — |
+| `Interior Band Width` | `Float` | `0.2` | — |
+| `Sort Scale` | `Float` | `4` | — |
+| `Seed` | `Int` | `17` | — |
+
+| Output Socket | Type |
+|---|---|
+| `Target Points` | `Geometry` |
+
+### `BOID_Target_SVG_Camera_3D`
+Project an arbitrary SVG through a 3D camera frustum with continuous depth spread and perspective lock.
+
+- **Nodes / Links:** `61` nodes, `87` links  
+- **Frames:** `Inputs`, `1. Normalize SVG (Size=10) & Sample XY`, `2. Camera Frustum & Anamorphic Ray Depth`, `3. Camera -> World Space & Depth Luma`  
+- **Sub-groups:** `BOID_Pair_Targets_Spatial`
+
+| Input Socket | Type | Default | Notes |
+|---|---|---|---|
+| `SVG Geometry` | `Geometry` | `—` | — |
+| `Camera` | `Object` | `None` | — |
+| `Fill Mode` | `Bool` | `True` | True = Filled Silhouette, False = Stroke Outline |
+| `Outline Count` | `Int` | `2600` | — |
+| `Fill Density` | `Float` | `260` | — |
+| `Focus Distance` | `Float` | `24.6` | — |
+| `Frame Fill` | `Float` | `0.78` | — |
+| `Depth Spread` | `Float` | `0.4` | — |
+| `Depth Noise Mix` | `Float` | `0.55` | — |
+| `Raw Jitter` | `Float` | `0.05` | — |
+| `Sort Scale` | `Float` | `4` | — |
+| `Seed` | `Int` | `31` | — |
+
+| Output Socket | Type |
+|---|---|
+| `Target Points` | `Geometry` |
+
 ### `BOID_Target_SVG_Curve`
 Normalize any SVG curve geometry and sample points in Outline or Filled Silhouette mode.
 

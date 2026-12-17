@@ -23,6 +23,7 @@ from scripts.examples.ex03_regions_and_3d_shapes import build_example_03
 from scripts.examples.ex04_svg_logo_formations import build_example_04
 from scripts.examples.ex05_image_texture_bw_density import build_example_05
 from scripts.examples.ex06_full_choreography_showcase import build_example_06
+from scripts.examples.ex07_3d_volumetric_and_camera_svg import build_example_07
 from scripts.tools.export_docs_ref import export_reference_docs
 
 
@@ -70,13 +71,14 @@ def main() -> None:
         ("04", build_example_04),
         ("05", build_example_05),
         ("06", build_example_06),
+        ("07", build_example_07),
     ]
     for tag, fn in builders:
         print(f"=== Building Example {tag} ===")
         _host, _mod, out_path = fn(save=True)
         print(f"Saved: {out_path}")
 
-    print("=== All 7 .blend files built successfully! ===")
+    print("=== All 8 .blend files built successfully! ===")
 
 
 if __name__ == "__main__":
